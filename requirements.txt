@@ -1,0 +1,7 @@
+openai>=1.40
+pypdf>=4.0
+reportlab>=4.0
+pillow>=10.1
+numpy>=1.26
+python-dotenv>=0.21
+pytest>=7.4

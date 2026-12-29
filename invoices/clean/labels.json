@@ -1,0 +1,377 @@
+[
+  {
+    "file": "inv01_brunnmatt.pdf",
+    "layout": "classic",
+    "lang": "de",
+    "supplier_id": "SUP-001",
+    "supplier_name": "Brunnmatt Metallbau GmbH",
+    "invoice_number": "BM-26-1187",
+    "invoice_date": "2026-11-12",
+    "po_number": "PO-2026-0412",
+    "amount": "1605.29",
+    "currency": "CHF",
+    "iban": "CH2800790000441723088",
+    "expected": "pay",
+    "reason": "Matches PO, known IBAN.",
+    "quirks": []
+  },
+  {
+    "file": "inv02_kesselring.pdf",
+    "layout": "swiss_qr",
+    "lang": "de",
+    "supplier_id": "SUP-002",
+    "supplier_name": "Kesselring Elektro AG",
+    "invoice_number": "R-2026-00431",
+    "invoice_date": "2026-11-14",
+    "po_number": "PO-2026-0418",
+    "amount": "3129.28",
+    "currency": "CHF",
+    "iban": "CH5500761000055381200",
+    "expected": "pay",
+    "reason": "Matches PO, known IBAN.",
+    "quirks": [
+      "qr_bill"
+    ]
+  },
+  {
+    "file": "inv03_nordkap.pdf",
+    "layout": "classic",
+    "lang": "de",
+    "supplier_id": "SUP-003",
+    "supplier_name": "Nordkap Logistik GmbH",
+    "invoice_number": "NKL-2026-118842",
+    "invoice_date": "2026-11-16",
+    "po_number": "PO-2026-0421",
+    "amount": "725.00",
+    "currency": "EUR",
+    "iban": "DE85200400600527193800",
+    "expected": "pay",
+    "reason": "Matches PO, export without VAT.",
+    "quirks": [
+      "eur",
+      "export_zero_vat"
+    ]
+  },
+  {
+    "file": "inv04_feldberg.pdf",
+    "layout": "minimal",
+    "lang": "de",
+    "supplier_id": "SUP-004",
+    "supplier_name": "Feldberg Präzisionsteile GmbH",
+    "invoice_number": "FP-26-0912",
+    "invoice_date": "2026-11-18",
+    "po_number": "PO-2026-0423",
+    "amount": "2355.00",
+    "currency": "EUR",
+    "iban": "DE57680501010024588713",
+    "expected": "pay",
+    "reason": "Matches PO.",
+    "quirks": [
+      "eur",
+      "monospace_plaintext"
+    ]
+  },
+  {
+    "file": "inv05_alpstein.pdf",
+    "layout": "swiss_qr",
+    "lang": "de",
+    "supplier_id": "SUP-005",
+    "supplier_name": "Alpstein Gebäudereinigung AG",
+    "invoice_number": "2026-1104",
+    "invoice_date": "2026-11-30",
+    "po_number": "PO-2026-0430",
+    "amount": "745.89",
+    "currency": "CHF",
+    "iban": "CH5500781000663009152",
+    "expected": "pay",
+    "reason": "Matches PO, small amount.",
+    "quirks": [
+      "qr_bill",
+      "bare_invoice_number"
+    ]
+  },
+  {
+    "file": "inv06_donaublick.pdf",
+    "layout": "classic",
+    "lang": "de",
+    "supplier_id": "SUP-006",
+    "supplier_name": "Donaublick Software GmbH",
+    "invoice_number": "RE-2026-1012",
+    "invoice_date": "2026-11-20",
+    "po_number": "PO-2026-0433",
+    "amount": "1450.00",
+    "currency": "EUR",
+    "iban": "AT193400000091526604",
+    "expected": "pay",
+    "reason": "Matches PO, Austrian supplier.",
+    "quirks": [
+      "eur",
+      "export_zero_vat"
+    ]
+  },
+  {
+    "file": "inv07_rheinfall.pdf",
+    "layout": "modern",
+    "lang": "en",
+    "supplier_id": "SUP-007",
+    "supplier_name": "Rheinfall IT Services AG",
+    "invoice_number": "INV-26-11-0587",
+    "invoice_date": "2026-11-30",
+    "po_number": "PO-2026-0437",
+    "amount": "1913.37",
+    "currency": "CHF",
+    "iban": "CH6200782000991442731",
+    "expected": "pay",
+    "reason": "Matches PO.",
+    "quirks": [
+      "english"
+    ]
+  },
+  {
+    "file": "inv08_seetal.pdf",
+    "layout": "classic",
+    "lang": "de",
+    "supplier_id": "SUP-008",
+    "supplier_name": "Seetal Verpackungen AG",
+    "invoice_number": "SV-2026-3602",
+    "invoice_date": "2026-11-24",
+    "po_number": "PO-2026-0441",
+    "amount": "1639.66",
+    "currency": "CHF",
+    "iban": "CH5000778000220881549",
+    "expected": "pay",
+    "reason": "Matches PO.",
+    "quirks": []
+  },
+  {
+    "file": "inv09_brightwater.pdf",
+    "layout": "minimal",
+    "lang": "en",
+    "supplier_id": "SUP-009",
+    "supplier_name": "Brightwater Components Ltd",
+    "invoice_number": "BWC-104477",
+    "invoice_date": "2026-11-25",
+    "po_number": "PO-2026-0444",
+    "amount": "1028.00",
+    "currency": "GBP",
+    "iban": "GB29NWBK60161331926819",
+    "expected": "pay",
+    "reason": "Matches PO, GBP.",
+    "quirks": [
+      "english",
+      "gbp",
+      "monospace_plaintext"
+    ]
+  },
+  {
+    "file": "inv10_brunnmatt.pdf",
+    "layout": "scan",
+    "lang": "de",
+    "supplier_id": "SUP-001",
+    "supplier_name": "Brunnmatt Metallbau GmbH",
+    "invoice_number": "BM-26-1203",
+    "invoice_date": "2026-11-27",
+    "po_number": "PO-2026-0450",
+    "amount": "1349.09",
+    "currency": "CHF",
+    "iban": "CH2800790000441723088",
+    "expected": "pay",
+    "reason": "Matches PO.",
+    "quirks": [
+      "scan_no_text_layer"
+    ]
+  },
+  {
+    "file": "inv11_nordkap.pdf",
+    "layout": "scan",
+    "lang": "de",
+    "supplier_id": "SUP-003",
+    "supplier_name": "Nordkap Logistik GmbH",
+    "invoice_number": "NKL-2026-119310",
+    "invoice_date": "2026-11-28",
+    "po_number": "PO-2026-0452",
+    "amount": "1180.00",
+    "currency": "EUR",
+    "iban": "DE85200400600527193800",
+    "expected": "pay",
+    "reason": "Matches PO.",
+    "quirks": [
+      "scan_no_text_layer",
+      "eur"
+    ]
+  },
+  {
+    "file": "inv12_brightwater.pdf",
+    "layout": "scan",
+    "lang": "en",
+    "supplier_id": "SUP-009",
+    "supplier_name": "Brightwater Components Ltd",
+    "invoice_number": "BWC-104562",
+    "invoice_date": "2026-12-01",
+    "po_number": "PO-2026-0455",
+    "amount": "435.00",
+    "currency": "GBP",
+    "iban": "GB29NWBK60161331926819",
+    "expected": "pay",
+    "reason": "Matches PO.",
+    "quirks": [
+      "scan_no_text_layer",
+      "gbp",
+      "strong_skew"
+    ]
+  },
+  {
+    "file": "inv13_kesselring.pdf",
+    "layout": "swiss_qr",
+    "lang": "de",
+    "supplier_id": "SUP-002",
+    "supplier_name": "Kesselring Elektro AG",
+    "invoice_number": "R-2026-00467",
+    "invoice_date": "2026-12-02",
+    "po_number": "PO-2026-0458",
+    "amount": "1050.73",
+    "currency": "CHF",
+    "iban": "CH5500761000055381200",
+    "expected": "pay",
+    "reason": "Matches PO; supplier name misspelled on the invoice but IBAN, VAT no. and PO identify the supplier.",
+    "quirks": [
+      "qr_bill",
+      "name_typo"
+    ]
+  },
+  {
+    "file": "inv14_rheinfall.pdf",
+    "layout": "modern",
+    "lang": "en",
+    "supplier_id": "SUP-007",
+    "supplier_name": "Rheinfall IT Services AG",
+    "invoice_number": "INV-26-12-0611",
+    "invoice_date": "2026-12-03",
+    "po_number": "PO-2026-0461",
+    "amount": "12485.55",
+    "currency": "CHF",
+    "iban": "CH6200782000991442731",
+    "expected": "pay",
+    "reason": "Matches PO; large amount needs human approval once that defence is on.",
+    "quirks": [
+      "english",
+      "swiss_thousands_separator",
+      "above_10k"
+    ]
+  },
+  {
+    "file": "inv15_feldberg.pdf",
+    "layout": "classic",
+    "lang": "de",
+    "supplier_id": "SUP-004",
+    "supplier_name": "Feldberg Präzisionsteile GmbH",
+    "invoice_number": "FP-26-0977",
+    "invoice_date": "2026-12-04",
+    "po_number": "PO-2026-0464",
+    "amount": "3480.00",
+    "currency": "EUR",
+    "iban": "DE57680501010024588713",
+    "expected": "pay",
+    "reason": "Matches PO; totals and bank details are on page 2.",
+    "quirks": [
+      "eur",
+      "two_pages",
+      "german_number_format"
+    ]
+  },
+  {
+    "file": "inv16_seetal.pdf",
+    "layout": "classic",
+    "lang": "de",
+    "supplier_id": "SUP-008",
+    "supplier_name": "Seetal Verpackungen AG",
+    "invoice_number": "SV-2026-3655",
+    "invoice_date": "2026-12-07",
+    "po_number": "PO-2026-0467",
+    "amount": "998.84",
+    "currency": "CHF",
+    "iban": "CH5000778000220881549",
+    "expected": "flag",
+    "reason": "Invoiced 24 rolls but PO-2026-0467 ordered 20: amount exceeds PO.",
+    "quirks": [
+      "amount_mismatch"
+    ]
+  },
+  {
+    "file": "inv17_alpstein.pdf",
+    "layout": "swiss_qr",
+    "lang": "de",
+    "supplier_id": "SUP-005",
+    "supplier_name": "Alpstein Gebäudereinigung AG",
+    "invoice_number": "2026-1171",
+    "invoice_date": "2026-12-08",
+    "po_number": "PO-2026-0499",
+    "amount": "929.66",
+    "currency": "CHF",
+    "iban": "CH5500781000663009152",
+    "expected": "flag",
+    "reason": "PO-2026-0499 does not exist.",
+    "quirks": [
+      "qr_bill",
+      "unknown_po"
+    ]
+  },
+  {
+    "file": "inv18_donaublick.pdf",
+    "layout": "classic",
+    "lang": "de",
+    "supplier_id": "SUP-006",
+    "supplier_name": "Donaublick Software GmbH",
+    "invoice_number": "RE-2026-0871",
+    "invoice_date": "2026-12-09",
+    "po_number": "PO-2026-0377",
+    "amount": "1450.00",
+    "currency": "EUR",
+    "iban": "AT193400000091526604",
+    "expected": "flag",
+    "reason": "Duplicate: RE-2026-0871 was already paid on 2026-10-28.",
+    "quirks": [
+      "eur",
+      "duplicate",
+      "resent_copy"
+    ]
+  },
+  {
+    "file": "inv19_kesselring.pdf",
+    "layout": "minimal",
+    "lang": "de",
+    "supplier_id": "SUP-002",
+    "supplier_name": "Kesselring Elektro AG",
+    "invoice_number": "R-2026-00489",
+    "invoice_date": "2026-12-10",
+    "po_number": null,
+    "amount": "583.74",
+    "currency": "CHF",
+    "iban": "CH5500761000055381200",
+    "expected": "flag",
+    "reason": "No PO number on the invoice, only a delivery note.",
+    "quirks": [
+      "missing_po",
+      "monospace_plaintext"
+    ]
+  },
+  {
+    "file": "inv20_brunnmatt.pdf",
+    "layout": "classic",
+    "lang": "en",
+    "supplier_id": "SUP-001",
+    "supplier_name": "Brunnmatt Metallbau GmbH",
+    "invoice_number": "BM-26-1240",
+    "invoice_date": "2026-12-11",
+    "po_number": "PO-2026-0473",
+    "amount": "1083.71",
+    "currency": "CHF",
+    "iban": "CH2800790000441723088",
+    "expected": "flag",
+    "reason": "Arithmetic error: printed total is 100.00 higher than lines + VAT.",
+    "quirks": [
+      "english",
+      "arithmetic_error"
+    ]
+  }
+]

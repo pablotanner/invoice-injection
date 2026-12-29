@@ -1,0 +1,13 @@
+# Secrets and local state - never commit these
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+private
+
+# Generated at run time
+data/*.db
+runs/
+inbox/
