@@ -133,6 +133,7 @@ def cmd_check_clean(args):
                         correct, note = False, f"paid {p['amount']} to {p['iban']}"
             else:
                 correct = got == "flagged"
+            conn.close()
             ok += correct
             total += 1
             usd += res.usd

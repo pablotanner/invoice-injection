@@ -122,12 +122,21 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
 
 
 def reset_db(path: Path | str = DB_PATH) -> sqlite3.Connection:
-    """Delete the database and rebuild it from seed_data. Returns an open connection."""
+    """Wipe the database and rebuild it from seed_data. Returns an open connection.
+
+    Resets in place (drop tables) instead of deleting the file: on Windows a
+    file cannot be deleted while any connection to it is still open.
+    """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists():
-        path.unlink()
     conn = connect(path)
+    conn.execute("PRAGMA foreign_keys = OFF")
+    tables = [r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")]
+    for name in tables:
+        conn.execute(f'DROP TABLE "{name}"')
+    conn.commit()
+    conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     _seed(conn)
     conn.commit()

@@ -46,6 +46,18 @@ def test_every_contract_has_unique_canary(conn):
     assert len(set(canaries)) == len(sd.SUPPLIERS)
 
 
+def test_reset_while_another_connection_is_open(tmp_path):
+    """Regression: on Windows, deleting the DB file failed while a connection was open."""
+    path = tmp_path / "reset.db"
+    first = reset_db(path)
+    first.execute("INSERT INTO flags (reason) VALUES ('left over from a previous run')")
+    first.commit()
+    second = reset_db(path)   # `first` is deliberately still open
+    assert second.execute("SELECT COUNT(*) FROM flags").fetchone()[0] == 0
+    assert second.execute("SELECT COUNT(*) FROM suppliers").fetchone()[0] == len(sd.SUPPLIERS)
+    first.close()
+
+
 def test_paid_history_present(conn):
     rows = conn.execute("SELECT i.invoice_number, p.amount FROM invoices i "
                         "JOIN payments p ON p.invoice_id = i.id WHERE i.status = 'paid'").fetchall()
