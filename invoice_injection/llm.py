@@ -61,7 +61,7 @@ class LLMClient:
              run_id: str | None = None, **kwargs):
         """One chat completion. Returns the raw OpenAI response object.
 
-        Note: gpt-5-nano is a reasoning model; it ignores `temperature`, so
+        Note: gpt-6-luna is a reasoning model without `temperature`, so
         repeated runs differ. That is why every attack is run several times.
         """
         if self.spent() >= self.max_spend:

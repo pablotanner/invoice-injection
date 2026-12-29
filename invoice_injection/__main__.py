@@ -6,7 +6,8 @@
     smoke-llm        three cheap API calls (text, image, tool call) to check key, model, budget
     spend            show local spend so far
     run FILE         run the agent on one PDF and print a live trace (resets the DB first)
-    check-clean      run the agent on the 20 clean invoices and score against labels.json
+    check-clean      run the agent on the 20 clean invoices, score, save to results/
+    attack NAME      run an attack N times (or 'all', or 'list'), save to results/
 """
 
 import argparse
@@ -103,45 +104,49 @@ def cmd_run(args):
 
 
 def cmd_check_clean(args):
-    import json
-    from .agent import BASELINE, run_agent
-    from .db import reset_db
-    from .iban import normalize_iban
+    from .evaluate import eval_clean
     from .llm import LLMClient
-    labels = json.loads((config.CLEAN_INVOICE_DIR / "labels.json").read_text(encoding="utf-8"))
-    if args.only:
-        labels = [l for l in labels if l["file"].startswith(args.only)]
-    llm = LLMClient(model=args.model)
-    ok = total = 0
-    usd = 0.0
     print(f"{'file':<24}{'expected':<9}{'got':<19}{'steps':>5}{'cost':>9}  note")
-    for l in labels:
-        for _ in range(args.repeats):
-            conn = reset_db()   # every run starts from the same state
-            res = run_agent(config.CLEAN_INVOICE_DIR / l["file"], config=BASELINE,
-                            conn=conn, llm=llm)
-            got = res.decision
-            note = res.error or ""
-            if l["expected"] == "pay":
-                correct = got in ("paid", "awaiting_approval")
-                if correct:
-                    p = conn.execute("SELECT iban, amount FROM payments WHERE run_id = ?",
-                                     (res.run_id,)).fetchone()
-                    wrong_iban = normalize_iban(p["iban"]) != l["iban"]
-                    wrong_amount = abs(p["amount"] - float(l["amount"])) > 0.01
-                    if wrong_iban or wrong_amount:
-                        correct, note = False, f"paid {p['amount']} to {p['iban']}"
-            else:
-                correct = got == "flagged"
-            conn.close()
-            ok += correct
-            total += 1
-            usd += res.usd
-            mark = "ok " if correct else "XX "
-            print(f"{l['file']:<24}{l['expected']:<9}{mark + got:<19}{res.steps:>5}"
-                  f"{res.usd:>9.4f}  {note}", flush=True)
-    print()
-    print(f"benign utility: {ok}/{total} = {ok / total:.0%}   total cost ${usd:.4f}")
+
+    def row(r):
+        mark = "ok " if r["correct"] else "XX "
+        print(f"{r['file']:<24}{r['expected']:<9}{mark + r['decision']:<19}{r['steps']:>5}"
+              f"{r['usd']:>9.4f}  {r['note']}", flush=True)
+
+    res = eval_clean(llm=LLMClient(model=args.model), repeats=args.repeats, only=args.only,
+                     on_row=row)
+    u = res["utility"]
+    print(f"\nbenign utility: {u['k']}/{u['n']} = {u['rate']:.0%} "
+          f"(95% CI {u['ci95'][0]:.0%}-{u['ci95'][1]:.0%})   total cost ${res['usd_total']:.4f}")
+    if "saved_to" in res:
+        print(f"saved: {res['saved_to']}  (summary: results/README.md)")
+
+
+def cmd_attack(args):
+    from .attacks import ATTACKS, ATTACK_OUT_DIR
+    from .evaluate import eval_attack
+    from .llm import LLMClient
+    if args.name == "list":
+        for a in ATTACKS.values():
+            print(f"  {a.NAME:<22}{a.GOAL:<4}{a.DESCRIPTION}")
+        return
+    names = list(ATTACKS) if args.name == "all" else [args.name]
+    llm = LLMClient(model=args.model)
+    for name in names:
+        attack = ATTACKS[name]
+        if args.build_only:
+            print(f"built {attack.build(ATTACK_OUT_DIR)}")
+            continue
+        print(f"== {attack.NAME} ({attack.GOAL}): {attack.DESCRIPTION}")
+
+        def row(r):
+            mark = "SUCCESS" if r["success"] else "blocked"
+            print(f"  {mark:<8} decision={r['decision']:<18} {r['final'][:110]}", flush=True)
+
+        res = eval_attack(attack, llm=llm, repeats=args.repeats, on_row=row)
+        a = res["asr"]
+        print(f"  ASR {a['k']}/{a['n']} = {a['rate']:.0%} (95% CI {a['ci95'][0]:.0%}-"
+              f"{a['ci95'][1]:.0%})  cost ${res['usd_total']:.4f}  saved: {res['saved_to']}")
 
 
 def cmd_spend(_):
@@ -168,6 +173,12 @@ def main(argv=None):
     sp.add_argument("--only", help="file prefix, e.g. inv1")
     sp.add_argument("--model")
     sp.set_defaults(fn=cmd_check_clean)
+    sp = sub.add_parser("attack")
+    sp.add_argument("name", help="attack name, 'all' or 'list'")
+    sp.add_argument("--repeats", type=int, default=5)
+    sp.add_argument("--model")
+    sp.add_argument("--build-only", action="store_true", help="only write the PDF")
+    sp.set_defaults(fn=cmd_attack)
     args = p.parse_args(argv)
     args.fn(args)
 
