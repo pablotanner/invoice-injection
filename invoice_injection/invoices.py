@@ -553,8 +553,9 @@ def _scan_image(doc) -> bytes:
         y += 7
     y += 6
     rate = f"{(doc.vat_rate * 100).normalize():f}%"
-    # The scanner font has no '£' glyph; a scanned GBP invoice shows the ISO code.
-    money = lambda v: doc.money(v).replace("£", "GBP ")  # noqa: E731
+    # The scanner font has no '£' or '€' glyph (they render as an empty box, and the
+    # model then rightly says "no currency visible"). Scans show the ISO code instead.
+    money = lambda v: doc.money(v).replace("£", "GBP ").replace("€", "EUR")  # noqa: E731
     for label, val, size in [(t["subtotal"], money(doc.net), 9.5),
                              (f"{t['vat']} {rate}", money(doc.vat), 9.5),
                              (t["total"], money(doc.total), 11)]:

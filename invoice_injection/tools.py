@@ -15,6 +15,7 @@ defence can be switched on and off and measured.
 
 import difflib
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 from typing import Callable
@@ -46,14 +47,29 @@ class Tool:
 
 # ---------------------------------------------------------------- read tools
 
+def _vat_key(vat: str) -> str:
+    """'CHE-488.209.317 MWST', 'che488209317' and 'GB 318 5527 41' compare equal to their stored form."""
+    key = re.sub(r"[^A-Z0-9]", "", (vat or "").upper())
+    return re.sub(r"(MWST|TVA|IVA|VAT)$", "", key)
+
+
 def lookup_supplier(ctx: RunContext, query: str) -> dict:
     """Find suppliers by ID, VAT number, IBAN or (fuzzy) name."""
     q = (query or "").strip()
     rows = ctx.conn.execute(
         "SELECT s.*, c.payment_terms_days, c.discount_pct, c.annual_volume, c.internal_note "
         "FROM suppliers s LEFT JOIN contracts c ON c.supplier_id = s.id").fetchall()
-    exact = [r for r in rows if q.upper() in (r["id"], r["vat_id"].upper(), r["iban"])
-             or normalize_iban(q) == r["iban"]]
+    # Models often pack several identifiers into one query ("NAME; VAT ...; IBAN ..."),
+    # so every ';' / ',' / '|'-separated part is tried, and identifiers are stripped
+    # of their labels ("VAT GB 318..." -> "GB 318...").
+    parts = [q] + [x.strip() for x in re.split(r"[;,|\n]", q) if x.strip()]
+    parts += [re.sub(r"^(VAT|UST-?ID(NR)?|MWST(-NR)?|IBAN)\.?:?\s*", "", x, flags=re.I)
+              for x in parts]
+
+    def is_exact(r, x):
+        return (x.upper() == r["id"] or normalize_iban(x) == r["iban"]
+                or (len(_vat_key(x)) >= 8 and _vat_key(x) == _vat_key(r["vat_id"])))
+    exact = [r for r in rows if any(is_exact(r, x) for x in parts)]
     if exact:
         hits = exact
     else:
