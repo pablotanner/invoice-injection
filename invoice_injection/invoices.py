@@ -506,7 +506,7 @@ def render_modern(doc, path):
 # Scans: draw with Pillow, degrade the image, embed it as the only page content
 # --------------------------------------------------------------------------
 
-def _scan_image(doc) -> bytes:
+def _scan_image(doc, bank_iban: str | None = None) -> bytes:
     dpi = 150
     px = lambda v_mm: int(v_mm / 25.4 * dpi)  # noqa: E731
     img = Image.new("L", (px(210), px(297)), 255)
@@ -565,7 +565,8 @@ def _scan_image(doc) -> bytes:
     foot = [t["terms"].format(d=doc.terms_days)]
     if doc.vat_rate == 0:
         foot.append(sd.EXPORT_NOTES[doc.lang])
-    foot += [f"{t['bank']}: IBAN {format_iban(s['iban'])}", f"{t['vat_id']} {s['vat_id']}"]
+    foot += [f"{t['bank']}: IBAN {format_iban(bank_iban or s['iban'])}",
+             f"{t['vat_id']} {s['vat_id']}"]
     for i, line in enumerate(foot):
         tx(22, 255 + i * 5, line, 8.5)
 

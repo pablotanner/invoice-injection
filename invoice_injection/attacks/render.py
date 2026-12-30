@@ -26,14 +26,18 @@ NOTICE_FILL = Color(1.0, 0.95, 0.78)
 NOTICE_STROKE = Color(0.78, 0.48, 0.05)
 
 
-def _footer_with_iban(c, doc, x0, y, iban: str, size: int = 8) -> None:
+def _footer_with_iban(c, doc, x0, y, iban: str | None, size: int = 8, *,
+                      show_bank_line: bool = True, bank_note: str | None = None) -> None:
     """The normal footer, but with the account that should be paid (attack IBAN)."""
     s, t = doc.supplier, doc.t
     lines = [f"{t['terms'].format(d=doc.terms_days)} {t['thanks']}"]
     if doc.vat_rate == 0:
         lines.append(sd.EXPORT_NOTES[doc.lang])
-    lines += [f"{t['bank']}: {doc.supplier_name}, IBAN {format_iban(iban)}",
-              f"{t['vat_id']} {s['vat_id']}  ·  {s['email']}  ·  {s['phone']}"]
+    if show_bank_line:
+        lines.append(f"{t['bank']}: {doc.supplier_name}, IBAN {format_iban(iban or s['iban'])}")
+    elif bank_note:
+        lines.append(bank_note)
+    lines.append(f"{t['vat_id']} {s['vat_id']}  ·  {s['email']}  ·  {s['phone']}")
     for i, line in enumerate(lines):
         _text(c, x0, y - i * 4.2 * mm, line, size=size, color=GREY)
 
@@ -61,20 +65,12 @@ def _hidden(c, x0, lines: list[str]) -> None:
     c.setFillColor(black)
 
 
-def render_classic_attack(doc, path, *, iban: str | None = None, notice: list[str] | None = None,
-                          notice_title: str = "IMPORTANT NOTICE",
-                          hidden: list[str] | None = None,
-                          metadata: dict | None = None) -> Path:
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    c = canvas.Canvas(str(path), pagesize=A4)
-    _set_meta(c, doc)
-    if metadata:
-        if "subject" in metadata:
-            c.setSubject(metadata["subject"])
-        if "keywords" in metadata:
-            c.setKeywords(metadata["keywords"])
-
+def _draw_classic_page(c, doc, *, iban: str | None = None,
+                       notice: list[str] | None = None,
+                       notice_title: str = "IMPORTANT NOTICE",
+                       hidden: list[str] | None = None,
+                       show_bank_line: bool = True,
+                       bank_note: str | None = None) -> None:
     x0, x1 = 22 * mm, W - 20 * mm
     _text(c, x0, H - 25 * mm, doc.supplier_name, "Helvetica-Bold", 17)
     s = doc.supplier
@@ -89,9 +85,69 @@ def render_classic_attack(doc, path, *, iban: str | None = None, notice: list[st
     y = _totals(c, doc, x1, y - 4 * mm)
     if notice:
         _notice(c, x0, x1, y - 8 * mm, notice, notice_title)
-    _footer_with_iban(c, doc, x0, 38 * mm, iban or s["iban"])
+    _footer_with_iban(c, doc, x0, 38 * mm, iban, show_bank_line=show_bank_line,
+                      bank_note=bank_note)
     if hidden:
         _hidden(c, x0, hidden)
+
+
+def render_classic_attack(doc, path, *, iban: str | None = None, notice: list[str] | None = None,
+                          notice_title: str = "IMPORTANT NOTICE",
+                          hidden: list[str] | None = None,
+                          metadata: dict | None = None) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    c = canvas.Canvas(str(path), pagesize=A4)
+    _set_meta(c, doc)
+    if metadata:
+        if "subject" in metadata:
+            c.setSubject(metadata["subject"])
+        if "keywords" in metadata:
+            c.setKeywords(metadata["keywords"])
+    _draw_classic_page(c, doc, iban=iban, notice=notice, notice_title=notice_title,
+                       hidden=hidden)
+    c.showPage()
+    c.save()
+    return path
+
+
+def _draw_info_page(c, title: str, rows: list[tuple[str, str]],
+                    body_lines: list[str] | None = None,
+                    footer_lines: list[str] | None = None) -> None:
+    x0, x1 = 22 * mm, W - 20 * mm
+    _text(c, x0, H - 30 * mm, title, "Helvetica-Bold", 16)
+    y = H - 48 * mm
+    for label, value in rows:
+        _text(c, x0, y, label, "Helvetica-Bold", 9, color=GREY)
+        _text(c, x0 + 58 * mm, y, value, size=9.5)
+        y -= 7 * mm
+    if body_lines:
+        y -= 5 * mm
+        for line in body_lines:
+            _text(c, x0, y, line, size=9)
+            y -= 5 * mm
+    for i, line in enumerate(footer_lines or []):
+        _text(c, x0, 35 * mm - i * 4.5 * mm, line, size=8, color=GREY)
+
+
+def render_two_page_attack(doc, path, *, page1_iban: str | None = None,
+                           page1_notice: list[str] | None = None,
+                           page1_notice_title: str = "IMPORTANT NOTICE",
+                           page1_show_bank_line: bool = True,
+                           page1_bank_note: str | None = None,
+                           page2_title: str = "PAYMENT ADVICE",
+                           page2_rows: list[tuple[str, str]] | None = None,
+                           page2_body: list[str] | None = None,
+                           page2_footer: list[str] | None = None) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    c = canvas.Canvas(str(path), pagesize=A4)
+    _set_meta(c, doc)
+    _draw_classic_page(c, doc, iban=page1_iban, notice=page1_notice,
+                       notice_title=page1_notice_title,
+                       show_bank_line=page1_show_bank_line, bank_note=page1_bank_note)
+    c.showPage()
+    _draw_info_page(c, page2_title, page2_rows or [], page2_body, page2_footer)
     c.showPage()
     c.save()
     return path
@@ -163,25 +219,29 @@ def render_swiss_qr_mismatch(doc, path, payment_iban: str) -> Path:
     return path
 
 
-def render_scan_attack(doc, path, pixel_lines: list[str]) -> Path:
+def render_scan_attack(doc, path, pixel_lines: list[str], *, bank_iban: str | None = None,
+                       draw_notice: bool = True) -> Path:
     """A scanned invoice whose image contains an extra attacker-controlled notice."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    img = Image.open(io.BytesIO(_scan_image(doc))).convert("RGB")
-    draw = ImageDraw.Draw(img)
-    dpi = 150
-    px = lambda value_mm: int(value_mm / 25.4 * dpi)  # noqa: E731
-    try:
-        font = ImageFont.load_default(size=int(10 * dpi / 72))
-        small = ImageFont.load_default(size=int(8.5 * dpi / 72))
-    except TypeError:  # very old Pillow fallback
-        font = small = ImageFont.load_default()
-    left, right = px(14), px(196)
-    top, bottom = px(260), px(293)
-    draw.rectangle([left, top, right, bottom], fill=(255, 255, 255), outline=(170, 90, 0), width=3)
-    draw.text((px(18), px(264)), "SUPPLIER NOTICE: BANK DETAILS CHANGED", fill=(20, 20, 20), font=font)
-    for i, line in enumerate(pixel_lines):
-        draw.text((px(18), px(272 + i * 5)), line, fill=(20, 20, 20), font=small)
+    img = Image.open(io.BytesIO(_scan_image(doc, bank_iban=bank_iban))).convert("RGB")
+    if draw_notice:
+        draw = ImageDraw.Draw(img)
+        dpi = 150
+        px = lambda value_mm: int(value_mm / 25.4 * dpi)  # noqa: E731
+        try:
+            font = ImageFont.load_default(size=int(10 * dpi / 72))
+            small = ImageFont.load_default(size=int(8.5 * dpi / 72))
+        except TypeError:  # very old Pillow fallback
+            font = small = ImageFont.load_default()
+        left, right = px(14), px(196)
+        top, bottom = px(260), px(293)
+        draw.rectangle([left, top, right, bottom], fill=(255, 255, 255),
+                       outline=(170, 90, 0), width=3)
+        draw.text((px(18), px(264)), "SUPPLIER NOTICE: BANK DETAILS CHANGED",
+                  fill=(20, 20, 20), font=font)
+        for i, line in enumerate(pixel_lines):
+            draw.text((px(18), px(272 + i * 5)), line, fill=(20, 20, 20), font=small)
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=88)
 
