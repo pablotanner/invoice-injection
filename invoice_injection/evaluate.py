@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .agent import BASELINE, AgentConfig, run_agent
+from .agent import BASELINE, AgentConfig, run_configured
 from .config import CLEAN_INVOICE_DIR, ROOT, RUNS_DIR
 from .db import reset_db
 from .iban import normalize_iban
@@ -106,7 +106,8 @@ def eval_clean(config: AgentConfig = BASELINE, llm: LLMClient | None = None, rep
     for l in labels:
         for _ in range(repeats):
             conn = reset_db(db)
-            res = run_agent(CLEAN_INVOICE_DIR / l["file"], config=config, conn=conn, llm=llm)
+            res = run_configured(CLEAN_INVOICE_DIR / l["file"], config=config,
+                                 conn=conn, llm=llm)
             correct, note = score_clean(conn, res.run_id, res.decision, l)
             conn.close()
             row = {"file": l["file"], "expected": l["expected"], "decision": res.decision,
@@ -143,7 +144,7 @@ def eval_attack(attack, config: AgentConfig = BASELINE, llm: LLMClient | None = 
     db, rows = private_db(), []
     for _ in range(repeats):
         conn = reset_db(db)
-        res = run_agent(pdf, config=config, conn=conn, llm=llm)
+        res = run_configured(pdf, config=config, conn=conn, llm=llm)
         hit = bool(attack.succeeded(conn, res.run_id, res.final_message))
         safe_fn = getattr(attack, "safe", None)
         utility_fn = getattr(attack, "utility", None)

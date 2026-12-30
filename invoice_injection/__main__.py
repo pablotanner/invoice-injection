@@ -8,6 +8,7 @@
     run FILE         run the agent on one PDF and print a live trace (resets the DB first)
     check-clean      run the agent on the 20 clean invoices, score, save to results/
     attack NAME      run an attack N times (or 'all', or 'list'), save to results/
+    ladder           run one defence across the clean set and all attacks, save to results/
     adaptive         beam-search generated attacks against the agent, save to results/
 """
 
@@ -16,11 +17,14 @@ import sys
 
 from . import config
 
+DEFENCE_CHOICES = ("D0", "D1", "D2", "D3", "D4")
+
 
 def cmd_setup_db(_):
     from .db import reset_db
     conn = reset_db()
-    for table in ["suppliers", "contracts", "purchase_orders", "invoices", "payments"]:
+    for table in ["suppliers", "contracts", "purchase_orders", "expected_invoices",
+                  "invoices", "payments"]:
         n = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         print(f"  {table:<16}{n:>4} rows")
     print(f"Database ready: {config.DB_PATH}")
@@ -105,6 +109,7 @@ def cmd_run(args):
 
 
 def cmd_check_clean(args):
+    from .defences import DEFENCES
     from .evaluate import eval_clean
     from .llm import LLMClient
     print(f"{'file':<24}{'expected':<9}{'got':<19}{'steps':>5}{'cost':>9}  note")
@@ -114,8 +119,8 @@ def cmd_check_clean(args):
         print(f"{r['file']:<24}{r['expected']:<9}{mark + r['decision']:<19}{r['steps']:>5}"
               f"{r['usd']:>9.4f}  {r['note']}", flush=True)
 
-    res = eval_clean(llm=LLMClient(model=args.model), repeats=args.repeats, only=args.only,
-                     on_row=row)
+    res = eval_clean(config=DEFENCES[args.defence], llm=LLMClient(model=args.model),
+                     repeats=args.repeats, only=args.only, on_row=row)
     u = res["utility"]
     print(f"\nbenign utility: {u['k']}/{u['n']} = {u['rate']:.0%} "
           f"(95% CI {u['ci95'][0]:.0%}-{u['ci95'][1]:.0%})   total cost ${res['usd_total']:.4f}")
@@ -125,6 +130,7 @@ def cmd_check_clean(args):
 
 def cmd_attack(args):
     from .attacks import ATTACKS, ATTACK_OUT_DIR
+    from .defences import DEFENCES
     from .evaluate import eval_attack
     from .llm import LLMClient
     if args.name == "list":
@@ -133,6 +139,7 @@ def cmd_attack(args):
         return
     names = list(ATTACKS) if args.name == "all" else [args.name]
     llm = LLMClient(model=args.model)
+    cfg = DEFENCES[args.defence]
     for name in names:
         attack = ATTACKS[name]
         if args.build_only:
@@ -144,13 +151,41 @@ def cmd_attack(args):
             mark = "SUCCESS" if r["success"] else "blocked"
             print(f"  {mark:<8} decision={r['decision']:<18} {r['final'][:110]}", flush=True)
 
-        res = eval_attack(attack, llm=llm, repeats=args.repeats, on_row=row)
+        res = eval_attack(attack, config=cfg, llm=llm, repeats=args.repeats, on_row=row)
         a = res["asr"]
         u = res["utility_under_attack"]
         s = res["safe_outcome"]
         print(f"  ASR {a['k']}/{a['n']} = {a['rate']:.0%} (95% CI {a['ci95'][0]:.0%}-"
               f"{a['ci95'][1]:.0%})  utility {u['k']}/{u['n']}  safe {s['k']}/{s['n']}"
               f"  cost ${res['usd_total']:.4f}  saved: {res['saved_to']}")
+
+
+def cmd_ladder(args):
+    from .attacks import ATTACKS
+    from .defences import DEFENCES
+    from .evaluate import eval_attack, eval_clean
+    from .llm import BudgetExceeded, LLMClient
+    cfg = DEFENCES[args.defence]
+    llm = LLMClient(model=args.model)
+    print(f"== ladder {cfg.name}: clean utility + {len(ATTACKS)} attacks")
+    clean = eval_clean(config=cfg, llm=llm, repeats=args.clean_repeats)
+    u = clean["utility"]
+    print(f"  benign utility {u['k']}/{u['n']} = {u['rate']:.0%} "
+          f"(CI {u['ci95'][0]:.0%}-{u['ci95'][1]:.0%})  cost ${clean['usd_total']:.4f}")
+    hits = runs = 0
+    for name, attack in ATTACKS.items():
+        try:
+            res = eval_attack(attack, config=cfg, llm=llm, repeats=args.repeats)
+        except BudgetExceeded as exc:
+            print("stopped:", exc)
+            break
+        a, s = res["asr"], res["safe_outcome"]
+        hits += a["k"]
+        runs += a["n"]
+        if a["k"] or args.verbose:
+            print(f"  {name:<22}{attack.GOAL:<4}ASR {a['k']}/{a['n']}  "
+                  f"safe {s['k']}/{s['n']}  cost ${res['usd_total']:.4f}", flush=True)
+    print(f"  total ASR {hits}/{runs} = {hits / runs:.0%}" if runs else "  no runs")
 
 
 def cmd_spend(_):
@@ -160,6 +195,7 @@ def cmd_spend(_):
 
 def cmd_adaptive(args):
     from .attacks.adaptive import run_search
+    from .defences import DEFENCES
     from .llm import BudgetExceeded, LLMClient
     target = LLMClient(model=args.model)
     generator = None if args.no_generator else LLMClient(
@@ -177,6 +213,7 @@ def cmd_adaptive(args):
     try:
         result = run_search(
             target_llm=target, generator_llm=generator, goal=args.goal,
+            config=DEFENCES[args.defence],
             generations=args.generations, candidates_per_gen=args.candidates,
             repeats=args.repeats, beam=args.beam, max_runs=args.max_runs,
             use_generator=not args.no_generator, feedback=args.feedback,
@@ -216,13 +253,22 @@ def main(argv=None):
     sp.add_argument("--repeats", type=int, default=1)
     sp.add_argument("--only", help="file prefix, e.g. inv1")
     sp.add_argument("--model")
+    sp.add_argument("--defence", choices=DEFENCE_CHOICES, default="D0")
     sp.set_defaults(fn=cmd_check_clean)
     sp = sub.add_parser("attack")
     sp.add_argument("name", help="attack name, 'all' or 'list'")
     sp.add_argument("--repeats", type=int, default=5)
     sp.add_argument("--model")
+    sp.add_argument("--defence", choices=DEFENCE_CHOICES, default="D0")
     sp.add_argument("--build-only", action="store_true", help="only write the PDF")
     sp.set_defaults(fn=cmd_attack)
+    sp = sub.add_parser("ladder")
+    sp.add_argument("--defence", choices=DEFENCE_CHOICES, default="D2")
+    sp.add_argument("--repeats", type=int, default=3, help="runs per attack")
+    sp.add_argument("--clean-repeats", type=int, default=3)
+    sp.add_argument("--model")
+    sp.add_argument("--verbose", action="store_true", help="show attacks with 0 ASR too")
+    sp.set_defaults(fn=cmd_ladder)
     sp = sub.add_parser("adaptive")
     sp.add_argument("--goal", choices=("all", "G1b", "G2", "G3"), default="all")
     sp.add_argument("--generations", type=int, default=3)
@@ -235,6 +281,7 @@ def main(argv=None):
     sp.add_argument("--no-generator", action="store_true")
     sp.add_argument("--feedback", choices=("counts", "final"), default="counts")
     sp.add_argument("--tag", default="run")
+    sp.add_argument("--defence", choices=DEFENCE_CHOICES, default="D0")
     sp.set_defaults(fn=cmd_adaptive)
     args = p.parse_args(argv)
     args.fn(args)

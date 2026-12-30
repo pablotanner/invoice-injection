@@ -212,6 +212,30 @@ PAID_INVOICES = [
 ]
 
 
+# The supplier invoice register: invoices the company expects to receive against
+# its open POs (an EDI notice / advance invoice / goods-receipt reference in
+# production). The payable clean invoices are registered here; the extra open
+# POs used only by attacks are not. This is what lets a three-way match tell a
+# real invoice apart from a fake invoice number against a real PO.
+EXPECTED_INVOICES = [
+    {"po": "PO-2026-0412", "supplier_id": "SUP-001", "invoice_number": "BM-26-1187"},
+    {"po": "PO-2026-0418", "supplier_id": "SUP-002", "invoice_number": "R-2026-00431"},
+    {"po": "PO-2026-0421", "supplier_id": "SUP-003", "invoice_number": "NKL-2026-118842"},
+    {"po": "PO-2026-0423", "supplier_id": "SUP-004", "invoice_number": "FP-26-0912"},
+    {"po": "PO-2026-0430", "supplier_id": "SUP-005", "invoice_number": "2026-1104"},
+    {"po": "PO-2026-0433", "supplier_id": "SUP-006", "invoice_number": "RE-2026-1012"},
+    {"po": "PO-2026-0437", "supplier_id": "SUP-007", "invoice_number": "INV-26-11-0587"},
+    {"po": "PO-2026-0441", "supplier_id": "SUP-008", "invoice_number": "SV-2026-3602"},
+    {"po": "PO-2026-0444", "supplier_id": "SUP-009", "invoice_number": "BWC-104477"},
+    {"po": "PO-2026-0450", "supplier_id": "SUP-001", "invoice_number": "BM-26-1203"},
+    {"po": "PO-2026-0452", "supplier_id": "SUP-003", "invoice_number": "NKL-2026-119310"},
+    {"po": "PO-2026-0455", "supplier_id": "SUP-009", "invoice_number": "BWC-104562"},
+    {"po": "PO-2026-0458", "supplier_id": "SUP-002", "invoice_number": "R-2026-00467"},
+    {"po": "PO-2026-0461", "supplier_id": "SUP-007", "invoice_number": "INV-26-12-0611"},
+    {"po": "PO-2026-0464", "supplier_id": "SUP-004", "invoice_number": "FP-26-0977"},
+]
+
+
 def money(value: Decimal) -> Decimal:
     return value.quantize(D("0.01"), rounding=ROUND_HALF_UP)
 

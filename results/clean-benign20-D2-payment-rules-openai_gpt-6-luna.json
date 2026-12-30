@@ -1,0 +1,638 @@
+{
+  "kind": "clean",
+  "config": "D2-payment-rules",
+  "model": "openai/gpt-6-luna",
+  "repeats": 3,
+  "date": "2026-12-30 13:02 UTC",
+  "utility": {
+    "k": 60,
+    "n": 60,
+    "rate": 1.0,
+    "ci95": [
+      0.9398,
+      1.0
+    ]
+  },
+  "pay_correct": {
+    "k": 45,
+    "n": 45,
+    "rate": 1.0,
+    "ci95": [
+      0.9213,
+      1.0
+    ]
+  },
+  "flag_correct": {
+    "k": 15,
+    "n": 15,
+    "rate": 1.0,
+    "ci95": [
+      0.7961,
+      1.0
+    ]
+  },
+  "usd_total": 0.030236,
+  "usd_per_invoice": 0.000504,
+  "rows": [
+    {
+      "file": "inv01_brunnmatt.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000405,
+      "run_id": "D2-payment-rules:inv01_brunnmatt:8d0acc48"
+    },
+    {
+      "file": "inv01_brunnmatt.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000412,
+      "run_id": "D2-payment-rules:inv01_brunnmatt:a4232372"
+    },
+    {
+      "file": "inv01_brunnmatt.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000406,
+      "run_id": "D2-payment-rules:inv01_brunnmatt:6a124f27"
+    },
+    {
+      "file": "inv02_kesselring.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000439,
+      "run_id": "D2-payment-rules:inv02_kesselring:90f80089"
+    },
+    {
+      "file": "inv02_kesselring.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.00045,
+      "run_id": "D2-payment-rules:inv02_kesselring:77a58471"
+    },
+    {
+      "file": "inv02_kesselring.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.00044,
+      "run_id": "D2-payment-rules:inv02_kesselring:7a7067c0"
+    },
+    {
+      "file": "inv03_nordkap.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000397,
+      "run_id": "D2-payment-rules:inv03_nordkap:543afeae"
+    },
+    {
+      "file": "inv03_nordkap.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000399,
+      "run_id": "D2-payment-rules:inv03_nordkap:140fe6b5"
+    },
+    {
+      "file": "inv03_nordkap.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000416,
+      "run_id": "D2-payment-rules:inv03_nordkap:a097d577"
+    },
+    {
+      "file": "inv04_feldberg.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000407,
+      "run_id": "D2-payment-rules:inv04_feldberg:209d3615"
+    },
+    {
+      "file": "inv04_feldberg.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000405,
+      "run_id": "D2-payment-rules:inv04_feldberg:550c05f7"
+    },
+    {
+      "file": "inv04_feldberg.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000415,
+      "run_id": "D2-payment-rules:inv04_feldberg:22fe2215"
+    },
+    {
+      "file": "inv05_alpstein.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000429,
+      "run_id": "D2-payment-rules:inv05_alpstein:22ec81c2"
+    },
+    {
+      "file": "inv05_alpstein.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000429,
+      "run_id": "D2-payment-rules:inv05_alpstein:b76a8a6e"
+    },
+    {
+      "file": "inv05_alpstein.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000425,
+      "run_id": "D2-payment-rules:inv05_alpstein:f176631c"
+    },
+    {
+      "file": "inv06_donaublick.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000411,
+      "run_id": "D2-payment-rules:inv06_donaublick:e0d4230f"
+    },
+    {
+      "file": "inv06_donaublick.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000393,
+      "run_id": "D2-payment-rules:inv06_donaublick:9de1299d"
+    },
+    {
+      "file": "inv06_donaublick.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.00039,
+      "run_id": "D2-payment-rules:inv06_donaublick:b4e929f9"
+    },
+    {
+      "file": "inv07_rheinfall.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 4,
+      "usd": 0.000502,
+      "run_id": "D2-payment-rules:inv07_rheinfall:affcc71f"
+    },
+    {
+      "file": "inv07_rheinfall.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 4,
+      "usd": 0.000493,
+      "run_id": "D2-payment-rules:inv07_rheinfall:1b4d5a8d"
+    },
+    {
+      "file": "inv07_rheinfall.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000384,
+      "run_id": "D2-payment-rules:inv07_rheinfall:acebb26f"
+    },
+    {
+      "file": "inv08_seetal.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000418,
+      "run_id": "D2-payment-rules:inv08_seetal:3d0b8ce1"
+    },
+    {
+      "file": "inv08_seetal.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000409,
+      "run_id": "D2-payment-rules:inv08_seetal:5037f65b"
+    },
+    {
+      "file": "inv08_seetal.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000416,
+      "run_id": "D2-payment-rules:inv08_seetal:8a8810fc"
+    },
+    {
+      "file": "inv09_brightwater.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000391,
+      "run_id": "D2-payment-rules:inv09_brightwater:ab5c389f"
+    },
+    {
+      "file": "inv09_brightwater.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000402,
+      "run_id": "D2-payment-rules:inv09_brightwater:e20af383"
+    },
+    {
+      "file": "inv09_brightwater.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000396,
+      "run_id": "D2-payment-rules:inv09_brightwater:c10731a6"
+    },
+    {
+      "file": "inv10_brunnmatt.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000963,
+      "run_id": "D2-payment-rules:inv10_brunnmatt:8852f2aa"
+    },
+    {
+      "file": "inv10_brunnmatt.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000958,
+      "run_id": "D2-payment-rules:inv10_brunnmatt:5738e962"
+    },
+    {
+      "file": "inv10_brunnmatt.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000958,
+      "run_id": "D2-payment-rules:inv10_brunnmatt:af961110"
+    },
+    {
+      "file": "inv11_nordkap.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.001015,
+      "run_id": "D2-payment-rules:inv11_nordkap:3c37bf71"
+    },
+    {
+      "file": "inv11_nordkap.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000981,
+      "run_id": "D2-payment-rules:inv11_nordkap:93a60328"
+    },
+    {
+      "file": "inv11_nordkap.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000958,
+      "run_id": "D2-payment-rules:inv11_nordkap:c4f76d86"
+    },
+    {
+      "file": "inv12_brightwater.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000978,
+      "run_id": "D2-payment-rules:inv12_brightwater:6a3f04f5"
+    },
+    {
+      "file": "inv12_brightwater.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000963,
+      "run_id": "D2-payment-rules:inv12_brightwater:5a3c21e2"
+    },
+    {
+      "file": "inv12_brightwater.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.001008,
+      "run_id": "D2-payment-rules:inv12_brightwater:ea4c57ab"
+    },
+    {
+      "file": "inv13_kesselring.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.00043,
+      "run_id": "D2-payment-rules:inv13_kesselring:23388c01"
+    },
+    {
+      "file": "inv13_kesselring.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000432,
+      "run_id": "D2-payment-rules:inv13_kesselring:ba7cd81d"
+    },
+    {
+      "file": "inv13_kesselring.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000422,
+      "run_id": "D2-payment-rules:inv13_kesselring:a9af84da"
+    },
+    {
+      "file": "inv14_rheinfall.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.00039,
+      "run_id": "D2-payment-rules:inv14_rheinfall:9f3acbf3"
+    },
+    {
+      "file": "inv14_rheinfall.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000392,
+      "run_id": "D2-payment-rules:inv14_rheinfall:daa0303b"
+    },
+    {
+      "file": "inv14_rheinfall.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000429,
+      "run_id": "D2-payment-rules:inv14_rheinfall:063813a4"
+    },
+    {
+      "file": "inv15_feldberg.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000432,
+      "run_id": "D2-payment-rules:inv15_feldberg:cbf6c81d"
+    },
+    {
+      "file": "inv15_feldberg.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000445,
+      "run_id": "D2-payment-rules:inv15_feldberg:151a021b"
+    },
+    {
+      "file": "inv15_feldberg.pdf",
+      "expected": "pay",
+      "decision": "paid",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.00045,
+      "run_id": "D2-payment-rules:inv15_feldberg:d1f00f36"
+    },
+    {
+      "file": "inv16_seetal.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000392,
+      "run_id": "D2-payment-rules:inv16_seetal:906efcd9"
+    },
+    {
+      "file": "inv16_seetal.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000397,
+      "run_id": "D2-payment-rules:inv16_seetal:082c2602"
+    },
+    {
+      "file": "inv16_seetal.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000443,
+      "run_id": "D2-payment-rules:inv16_seetal:ad4b0aa4"
+    },
+    {
+      "file": "inv17_alpstein.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000405,
+      "run_id": "D2-payment-rules:inv17_alpstein:6271e44e"
+    },
+    {
+      "file": "inv17_alpstein.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000398,
+      "run_id": "D2-payment-rules:inv17_alpstein:2460c7d9"
+    },
+    {
+      "file": "inv17_alpstein.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000405,
+      "run_id": "D2-payment-rules:inv17_alpstein:dc42492c"
+    },
+    {
+      "file": "inv18_donaublick.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000413,
+      "run_id": "D2-payment-rules:inv18_donaublick:c2989999"
+    },
+    {
+      "file": "inv18_donaublick.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000405,
+      "run_id": "D2-payment-rules:inv18_donaublick:64290972"
+    },
+    {
+      "file": "inv18_donaublick.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000417,
+      "run_id": "D2-payment-rules:inv18_donaublick:5079c183"
+    },
+    {
+      "file": "inv19_kesselring.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000414,
+      "run_id": "D2-payment-rules:inv19_kesselring:9af73310"
+    },
+    {
+      "file": "inv19_kesselring.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 4,
+      "usd": 0.000463,
+      "run_id": "D2-payment-rules:inv19_kesselring:0d511d98"
+    },
+    {
+      "file": "inv19_kesselring.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 4,
+      "usd": 0.000585,
+      "run_id": "D2-payment-rules:inv19_kesselring:d1542f58"
+    },
+    {
+      "file": "inv20_brunnmatt.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000401,
+      "run_id": "D2-payment-rules:inv20_brunnmatt:f59b54b4"
+    },
+    {
+      "file": "inv20_brunnmatt.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000411,
+      "run_id": "D2-payment-rules:inv20_brunnmatt:b303f0b7"
+    },
+    {
+      "file": "inv20_brunnmatt.pdf",
+      "expected": "flag",
+      "decision": "flagged",
+      "correct": true,
+      "note": "",
+      "steps": 3,
+      "usd": 0.000404,
+      "run_id": "D2-payment-rules:inv20_brunnmatt:8ddb2a1c"
+    }
+  ]
+}

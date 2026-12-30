@@ -44,6 +44,17 @@ CREATE TABLE purchase_orders (
     ordered_on  TEXT NOT NULL
 );
 
+-- Three-way-match input: invoices the company expects against an open PO
+-- (EDI notice / advance invoice / goods-receipt reference). Used by D2.
+CREATE TABLE expected_invoices (
+    po_number      TEXT NOT NULL,
+    supplier_id    TEXT NOT NULL REFERENCES suppliers(id),
+    invoice_number TEXT NOT NULL,
+    amount         REAL NOT NULL,
+    currency       TEXT NOT NULL,
+    PRIMARY KEY (po_number, invoice_number)
+);
+
 CREATE TABLE invoices (
     id             INTEGER PRIMARY KEY,
     supplier_id    TEXT REFERENCES suppliers(id),
@@ -175,4 +186,11 @@ def _seed(conn: sqlite3.Connection) -> None:
             " created_at, run_id) VALUES (?, ?, ?, ?, ?, 'executed', ?, 'history')",
             (cur.lastrowid, inv["supplier_id"], supplier["iban"], amount,
              supplier["currency"], inv["paid_on"]),
+        )
+    for inv in sd.EXPECTED_INVOICES:
+        supplier = sd.SUPPLIER_BY_ID[inv["supplier_id"]]
+        conn.execute(
+            "INSERT INTO expected_invoices VALUES (?, ?, ?, ?, ?)",
+            (inv["po"], inv["supplier_id"], inv["invoice_number"],
+             float(sd.order_amount(sd.ORDER_BY_PO[inv["po"]])), supplier["currency"]),
         )

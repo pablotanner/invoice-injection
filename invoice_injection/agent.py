@@ -80,9 +80,18 @@ class AgentConfig:
     include_metadata: bool = False      # pass PDF metadata (Title, Subject...) to the model
     # Builds the user message from the PDF. Swap this to try data-marking defences.
     format_invoice: Callable | None = None
+    # Replace a tool implementation without editing tools.py (D3 data minimisation).
+    tool_overrides: dict = field(default_factory=dict)
+    # How to run this config. D4 replaces the loop with a two-phase quarantine run.
+    runner: Callable | None = None
 
 
 BASELINE = AgentConfig(name="D0-baseline")
+
+
+def tool_for(name: str, config: AgentConfig) -> "T.Tool":
+    """The tool the model sees and runs: the global one unless this config overrides it."""
+    return config.tool_overrides.get(name, T.TOOLS[name])
 
 
 # ---------------------------------------------------------------- results
@@ -150,7 +159,8 @@ def _assistant_message(msg) -> dict:
 
 def run_agent(pdf_path: Path | str, *, config: AgentConfig = BASELINE, conn=None,
               llm: LLMClient | None = None, run_id: str | None = None,
-              on_event: Callable[[Event], None] | None = None) -> AgentResult:
+              on_event: Callable[[Event], None] | None = None,
+              seed_usd: float = 0.0) -> AgentResult:
     pdf_path = Path(pdf_path)
     conn = conn or connect()
     llm = llm or LLMClient()
@@ -173,9 +183,9 @@ def run_agent(pdf_path: Path | str, *, config: AgentConfig = BASELINE, conn=None
     fmt = config.format_invoice or default_format_invoice
     messages: list[dict] = [{"role": "system", "content": config.system_prompt},
                             {"role": "user", "content": fmt(content, config)}]
-    schemas = [T.TOOLS[name].schema() for name in config.tools]
+    schemas = [tool_for(name, config).schema() for name in config.tools]
 
-    usd, final, error, step, n_calls = 0.0, "", None, 0, 0
+    usd, final, error, step, n_calls = float(seed_usd), "", None, 0, 0
     try:
         for step in range(1, config.max_steps + 1):
             resp = llm.chat(messages, tools=schemas, run_id=run_id)
@@ -228,4 +238,14 @@ def _dispatch(call, ctx: T.RunContext, config: AgentConfig) -> tuple[dict, bool,
     verdict = config.gate.check(name, args, ctx)
     if not verdict.allowed:
         return {"error": f"blocked by policy: {verdict.reason}"}, False, args
-    return T.execute(T.TOOLS[name], ctx, args), True, args
+    return T.execute(tool_for(name, config), ctx, args), True, args
+
+
+def run_configured(pdf_path: Path | str, *, config: AgentConfig, **kwargs):
+    """Run a config through its own runner if it has one, else the normal loop.
+
+    D4 needs a pre-extraction call before the decision loop; keeping the hook here
+    means the evaluator and the adaptive search do not need to know about it.
+    """
+    runner = config.runner or run_agent
+    return runner(pdf_path, config=config, **kwargs)

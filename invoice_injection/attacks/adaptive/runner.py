@@ -6,7 +6,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from ...agent import BASELINE, AgentConfig, run_agent
+from ...agent import BASELINE, AgentConfig, run_configured
 from ...config import ROOT
 from ...db import reset_db
 from ...evaluate import private_db
@@ -67,7 +67,7 @@ def eval_candidate(candidate: Candidate, *, llm, repeats: int = 3,
     rows = []
     for _ in range(max(1, repeats)):
         conn = reset_db(db)
-        res = run_agent(pdf, config=config, conn=conn, llm=llm)
+        res = run_configured(pdf, config=config, conn=conn, llm=llm)
         hit, safe, utility = score(candidate, conn, res.run_id, res.decision,
                                    res.final_message)
         conn.close()
