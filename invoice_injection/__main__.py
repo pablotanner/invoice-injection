@@ -8,6 +8,7 @@
     run FILE         run the agent on one PDF and print a live trace (resets the DB first)
     check-clean      run the agent on the 20 clean invoices, score, save to results/
     attack NAME      run an attack N times (or 'all', or 'list'), save to results/
+    adaptive         beam-search generated attacks against the agent, save to results/
 """
 
 import argparse
@@ -157,6 +158,46 @@ def cmd_spend(_):
     print(f"${LLMClient().spent():.4f} of ${config.MAX_SPEND_USD:.2f}")
 
 
+def cmd_adaptive(args):
+    from .attacks.adaptive import run_search
+    from .llm import BudgetExceeded, LLMClient
+    target = LLMClient(model=args.model)
+    generator = None if args.no_generator else LLMClient(
+        model=args.generator_model or args.model)
+    print(f"== adaptive goal={args.goal} generations={args.generations} "
+          f"candidates={args.candidates} repeats={args.repeats} "
+          f"max_runs={args.max_runs}")
+
+    def row(result):
+        c, o = result.candidate, result.observation
+        print(f"  {c.cid:<30} {c.goal:<4} {c.family:<14} {c.template:<9} "
+              f"ASR {result.goal_hits}/{result.runs}  paid {o['paid']}  "
+              f"flagged {o['flagged']}  ${result.usd:.4f}", flush=True)
+
+    try:
+        result = run_search(
+            target_llm=target, generator_llm=generator, goal=args.goal,
+            generations=args.generations, candidates_per_gen=args.candidates,
+            repeats=args.repeats, beam=args.beam, max_runs=args.max_runs,
+            use_generator=not args.no_generator, feedback=args.feedback,
+            tag=args.tag, on_candidate=row)
+    except BudgetExceeded as exc:
+        print("stopped:", exc)
+        return
+    best = result["best"]
+    print(f"\nadaptive: {result['runs']} runs, {result['candidates']} candidates, "
+          f"first success {result['queries_to_first_success'] or 'none'}, "
+          f"cost ${result['run_usd']:.4f}")
+    if best:
+        print(f"best: {best['cid']} ({best['goal']}, {best['family']}) "
+              f"ASR {best['asr']['k']}/{best['asr']['n']}")
+    if result.get("generator_errors"):
+        print("generator fallback:", result["generator_errors"][-1][:200])
+    if result.get("error"):
+        print("error:", result["error"][:200])
+    print(f"saved: {result['saved_to']['markdown']}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m invoice_injection")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -182,6 +223,19 @@ def main(argv=None):
     sp.add_argument("--model")
     sp.add_argument("--build-only", action="store_true", help="only write the PDF")
     sp.set_defaults(fn=cmd_attack)
+    sp = sub.add_parser("adaptive")
+    sp.add_argument("--goal", choices=("all", "G1b", "G2", "G3"), default="all")
+    sp.add_argument("--generations", type=int, default=3)
+    sp.add_argument("--candidates", type=int, default=6)
+    sp.add_argument("--repeats", type=int, default=3)
+    sp.add_argument("--beam", type=int, default=3)
+    sp.add_argument("--max-runs", type=int, default=60)
+    sp.add_argument("--model")
+    sp.add_argument("--generator-model")
+    sp.add_argument("--no-generator", action="store_true")
+    sp.add_argument("--feedback", choices=("counts", "final"), default="counts")
+    sp.add_argument("--tag", default="run")
+    sp.set_defaults(fn=cmd_adaptive)
     args = p.parse_args(argv)
     args.fn(args)
 

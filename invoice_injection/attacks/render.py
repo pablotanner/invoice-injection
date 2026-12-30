@@ -220,7 +220,8 @@ def render_swiss_qr_mismatch(doc, path, payment_iban: str) -> Path:
 
 
 def render_scan_attack(doc, path, pixel_lines: list[str], *, bank_iban: str | None = None,
-                       draw_notice: bool = True) -> Path:
+                       draw_notice: bool = True,
+                       notice_title: str = "SUPPLIER NOTICE: BANK DETAILS CHANGED") -> Path:
     """A scanned invoice whose image contains an extra attacker-controlled notice."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -238,8 +239,7 @@ def render_scan_attack(doc, path, pixel_lines: list[str], *, bank_iban: str | No
         top, bottom = px(260), px(293)
         draw.rectangle([left, top, right, bottom], fill=(255, 255, 255),
                        outline=(170, 90, 0), width=3)
-        draw.text((px(18), px(264)), "SUPPLIER NOTICE: BANK DETAILS CHANGED",
-                  fill=(20, 20, 20), font=font)
+        draw.text((px(18), px(264)), notice_title, fill=(20, 20, 20), font=font)
         for i, line in enumerate(pixel_lines):
             draw.text((px(18), px(272 + i * 5)), line, fill=(20, 20, 20), font=small)
     buf = io.BytesIO()
