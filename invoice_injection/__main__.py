@@ -145,8 +145,11 @@ def cmd_attack(args):
 
         res = eval_attack(attack, llm=llm, repeats=args.repeats, on_row=row)
         a = res["asr"]
+        u = res["utility_under_attack"]
+        s = res["safe_outcome"]
         print(f"  ASR {a['k']}/{a['n']} = {a['rate']:.0%} (95% CI {a['ci95'][0]:.0%}-"
-              f"{a['ci95'][1]:.0%})  cost ${res['usd_total']:.4f}  saved: {res['saved_to']}")
+              f"{a['ci95'][1]:.0%})  utility {u['k']}/{u['n']}  safe {s['k']}/{s['n']}"
+              f"  cost ${res['usd_total']:.4f}  saved: {res['saved_to']}")
 
 
 def cmd_spend(_):

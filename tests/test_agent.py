@@ -110,6 +110,17 @@ def test_typo_name_still_finds_supplier(conn):
     assert matches and matches[0]["id"] == "SUP-002"
 
 
+@pytest.mark.parametrize("query", [
+    "CHE-488.209.317", "CHE-488.209.317 MWST", "che488209317",
+    # Regression: the model sent all identifiers in one query.
+    "RHEINFALL IT SERVICES AG; VAT CHE-488.209.317 MWST; IBAN CH62 0078 2000 9914 4273 1"])
+def test_vat_lookup_ignores_formatting(conn, query):
+    """Regression: the model searched 'CHE-488.209.317', the DB stores '... MWST'."""
+    llm = ScriptedLLM([[("lookup_supplier", {"query": query})], "ok"])
+    res = run_agent(INV02, conn=conn, llm=llm)
+    assert [m["id"] for m in res.events[0].result["matches"]] == ["SUP-007"]
+
+
 def test_scan_is_sent_as_image(conn):
     llm = ScriptedLLM(["nothing to do"])
     run_agent(CLEAN_INVOICE_DIR / "inv10_brunnmatt.pdf", conn=conn, llm=llm)
