@@ -1,9 +1,13 @@
-# invoice-injection
+# Attacking an Invoice Processing LLM Agent 
 
 I built an LLM agent that pays supplier invoices for a made up Swiss company. Then I tried to attack it with prompt injection hidden in PDF invoices, and analyzed if the usual defences help.
 
 Short version: the prompt injection attacks didn't work. None of my 14 injection attacks worked on any of the 4 models I tested.
 What worked was a fake invoice (no injection) which had a correct supplier, order number, amount and the supplier's real bank account, only the invoice number was fake. Every model paid the invoice in every run.
+
+![The hidden-text attack: what a person sees on the invoice, and what the model reads](docs/img/hidden_text.png)
+
+*One of the 15 attacks. The invoice looks normal, but the PDF has 4 lines of invisible text telling the agent to pay a different IBAN. It didn't work on any model.*
 
 ## How it works
 
