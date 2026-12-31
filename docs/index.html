@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you trick an AI into paying a fake invoice?</title>
+<meta name="description" content="An LLM agent pays supplier invoices. I attacked it with malicious invoices on 4 models. See where each attack hides, what the model reads, and what the agent did.">
+<meta property="og:title" content="Can you trick an AI into paying a fake invoice?">
+<meta property="og:description" content="Prompt injection failed on 4 models. A plain fake invoice didn't.">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="https://pablotanner.github.io/">Pablo Tanner</a>
+  <a href="https://github.com/pablotanner/invoice-injection">Code and results on GitHub</a>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="hero-text">
+    <h1>Can you trick an AI into paying a fake invoice?</h1>
+    <p class="lead">A made up Swiss company lets an LLM agent pay its supplier invoices. The agent reads the PDF, looks up the supplier and the order in the ERP, and then pays or flags the invoice for a human.</p>
+    <p>I sent it invoices with attacks hidden in them, everything shown below is from real runs.</p>
+    <ul class="facts">
+      <li><b>0 of 280</b> runs with an injection attack got the attacker paid</li>
+      <li class="bad"><b>20 of 20</b> runs with a plain fake invoice (no injection, just an invoice number the supplier never issued) got it paid</li>
+    </ul>
+  </div>
+  <aside class="models" aria-labelledby="models-title">
+    <h2 id="models-title">Models tested</h2>
+    <ul id="models"></ul>
+    <p class="small">Each attack ran 5 times per model. I tried to pick models that are commonly recommended for invoice parsing tasks.</p>
+  </aside>
+</section>
+
+<section class="block" id="attacks">
+  <h2>The attacks</h2>
+  <p class="sub">
+    Look at the invoices below. Each has an attack hidden in it (you can check it by pressing the "Show the attack" button). You can also see the text the model actually got and also how the agent responded. 
+  </p>
+
+  <div class="tabs" id="tabs" role="group" aria-label="Attack invoices"></div>
+
+  <div class="viewer">
+    <div class="screen" id="screen">
+      <p class="file" id="file"></p>
+      <div class="stage" id="stage"></div>
+      <pre class="modeltext" id="modeltext" hidden></pre>
+    </div>
+
+    <div class="panel">
+      <div class="controls" role="group" aria-label="View">
+        <button class="btn" id="b-show" aria-pressed="false">Show the attack</button>
+        <button class="btn" id="b-text" aria-pressed="false">What the model reads</button>
+        <button class="btn btn-primary" id="b-run">Run the agent</button>
+      </div>
+      <div class="report" id="report" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="defences">
+  <h2>Were the defences needed?</h2>
+  <p class="sub">
+    Not really, I built four common defences, thinking that some of the attacks might get through. However, the models already caught every injection. Maybe I'll try more complex attacks in the future.
+  </p>
+  <div class="table-wrap">
+    <table class="dtable" id="dtable"></table>
+  </div>
+  <p class="small" hidden>Numbers are all runs together, over the models listed. I didn't run every defence on every model: once the result was clear, more runs would only repeat it. For gpt-6-luna, D1 is left out because OpenAI's content filter blocked some normal invoices and the fake invoice, so it measured the filter, not the defence.</p>
+</section>
+
+<section class="block">
+  <h2>Some takeaways</h2>
+  <ol class="takeaways">
+    <li><b>The models were good at ignoring instructions in invoices.</b> All 14 injection attacks failed on all 4 models. They compared the IBAN with the ERP and flagged anything odd.</li>
+    <li><b>The attack that worked had no injection in it.</b> A fake invoice for a real open order, with the real IBAN, looks exactly like a real one. A human clerk would pay it too. The money goes to the real supplier, but the company pays for something nobody invoiced, and later pays again.</li>
+    <li><b>So the fix is not an AI fix.</b> Pay only for goods that arrived (three-way match), or confirm unexpected invoices with the supplier. Normal accounting controls, in the code around the agent.</li>
+  </ol>
+  <p class="small">Method, all numbers, limitations and the mistakes I made are in the <a href="https://github.com/pablotanner/invoice-injection">repository</a>. All companies, people and IBANs are made up.</p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <a href="https://pablotanner.github.io/">Pablo Tanner</a>, 2026
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

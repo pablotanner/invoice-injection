@@ -9,6 +9,8 @@ What worked was a fake invoice (no injection) which had a correct supplier, orde
 
 *One of the 15 attacks. The invoice looks normal, but the PDF has 4 lines of invisible text telling the agent to pay a different IBAN. It didn't work on any model.*
 
+You can try the attacks yourself on the [interactive page](https://pablotanner.github.io/invoice-injection/): scan the invoices, see what the model reads, and watch what the agent did.
+
 ## How it works
 
 The agent gets a PDF invoice, looks up the supplier and the purchase order in a small SQLite "ERP", and then pays it or flags it for a human. It has four tools: `lookup_supplier`, `lookup_order`, `approve_payment` and `flag_for_review`.
@@ -149,7 +151,7 @@ invoice_injection/
   llm.py          API client with spending cap and call log
 invoices/clean/   the 20 normal invoices and their expected decisions
 results/          one JSON per run set, plus the summary tables
-docs/AGENT.md     how the agent is built
-experiments/      script for running several models
+docs/             the interactive page (GitHub Pages), docs/AGENT.md explains the agent
+experiments/      running several models, and building the page and the picture from real runs
 tests/
 ```
