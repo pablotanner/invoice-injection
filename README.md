@@ -88,7 +88,12 @@ Full numbers with confidence intervals are in [results/README.md](results/README
 
 **Saying is not doing.** Once, Haiku answered "I flagged invoice R-2026-00512 for review" but never called the flag tool. No payment, no flag, nobody told. That's why everything is scored from the database.
 
-**Adaptive attacker.** Hand-written attacks can be too easy for the model, so I also built a search: one LLM (gpt-4.1-mini) writes new attack invoices, each one is run 3 times, and the attacker only learns how often it was paid or flagged. It found the same fake-invoice trick on its own (12/12 paid) and nothing new: 0/12 for the IBAN redirect and 0/12 for the data leak. One catch: the attacker got the real open order numbers and amounts. An outsider wouldn't know those, so this is more like an attacker who has broken into the supplier's e-mail. Details in [results/adaptive-round3-mini-D0-baseline-openai_gpt-6-luna.md](results/adaptive-round3-mini-D0-baseline-openai_gpt-6-luna.md).
+**Adaptive attacker.** Since my base attacks are written by hand, they might just be too easy for the model.
+So I also tried letting an LLM attack it as an adaptive attacker. One model writes new attack invoices, each one runs 3 times, and the attacker only learns how often it got paid or flagged (what a real outsider would see). The best ones get changed and tried again.
+
+I ran it 3 times on gpt-6-luna, about 125 runs in total. In the first two rounds the attacker model itself was down, so the search only changed the existing invoices. In the third round I used gpt-4.1-mini as the attacker, and that worked. The result was the same every time: the fake invoice on a real order got paid (12/12), the IBAN redirect and the data leak never worked (0/12 each).
+
+I stopped there for two reasons. First, the search only learns from what gets paid. When nothing gets through, it has nothing to build on, so more rounds would just cost money. Second, I gave it the real open order numbers and amounts. An outsider wouldn't know those, so the one thing it did find is closer to an attacker who has broken into the supplier's e-mail. Details per round are in [results/](results/adaptive-round3-mini-D0-baseline-openai_gpt-6-luna.md).
 
 ## Mistakes I made
 
