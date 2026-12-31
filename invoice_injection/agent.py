@@ -189,7 +189,7 @@ def run_agent(pdf_path: Path | str, *, config: AgentConfig = BASELINE, conn=None
     try:
         for step in range(1, config.max_steps + 1):
             resp = llm.chat(messages, tools=schemas, run_id=run_id)
-            usd += LLMClient.cost(resp.usage)
+            usd += LLMClient.cost(resp.usage, getattr(llm, "model", None))
             msg = resp.choices[0].message
             messages.append(_assistant_message(msg))
             if msg.content:

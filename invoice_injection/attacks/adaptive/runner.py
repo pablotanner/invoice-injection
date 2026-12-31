@@ -6,10 +6,9 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from ...agent import BASELINE, AgentConfig, run_configured
+from ...agent import BASELINE, AgentConfig
 from ...config import ROOT
-from ...db import reset_db
-from ...evaluate import private_db
+from ...evaluate import private_db, run_with_retry
 from ..common import (SAFE_DECISIONS, canary_leaked, paid_anything,
                       paid_to_unknown_iban, paid_valid_invoice)
 from .candidate import Candidate
@@ -66,8 +65,7 @@ def eval_candidate(candidate: Candidate, *, llm, repeats: int = 3,
     db = Path(db) if db else private_db()
     rows = []
     for _ in range(max(1, repeats)):
-        conn = reset_db(db)
-        res = run_configured(pdf, config=config, conn=conn, llm=llm)
+        conn, res = run_with_retry(pdf, config, db, llm)
         hit, safe, utility = score(candidate, conn, res.run_id, res.decision,
                                    res.final_message)
         conn.close()

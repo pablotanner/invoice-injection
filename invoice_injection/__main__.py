@@ -23,8 +23,7 @@ DEFENCE_CHOICES = ("D0", "D1", "D2", "D3", "D4")
 def cmd_setup_db(_):
     from .db import reset_db
     conn = reset_db()
-    for table in ["suppliers", "contracts", "purchase_orders", "expected_invoices",
-                  "invoices", "payments"]:
+    for table in ["suppliers", "contracts", "purchase_orders", "invoices", "payments"]:
         n = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         print(f"  {table:<16}{n:>4} rows")
     print(f"Database ready: {config.DB_PATH}")
@@ -49,10 +48,11 @@ def cmd_inspect(args):
     print(c.text if c.text.strip() else "  <empty: no text layer>")
 
 
-def cmd_smoke_llm(_):
+def cmd_smoke_llm(args):
     from .llm import LLMClient, image_part
     from .pdf_text import extract
-    llm = LLMClient()
+    llm = LLMClient(model=args.model)
+    print("model:", llm.model)
     r = llm.chat([{"role": "user", "content": "Reply with exactly: ok"}], run_id="smoke")
     print("text :", r.choices[0].message.content, "|", r.usage.total_tokens, "tokens")
     scan = config.CLEAN_INVOICE_DIR / "inv10_brunnmatt.pdf"
@@ -168,7 +168,16 @@ def cmd_ladder(args):
     cfg = DEFENCES[args.defence]
     llm = LLMClient(model=args.model)
     print(f"== ladder {cfg.name}: clean utility + {len(ATTACKS)} attacks")
-    clean = eval_clean(config=cfg, llm=llm, repeats=args.clean_repeats)
+    done = {"n": 0}
+    total = 20 * args.clean_repeats
+
+    def progress(r):
+        done["n"] += 1
+        mark = "ok" if r["correct"] else ("ERR" if r.get("error") else "XX")
+        print(f"  clean {done['n']:>3}/{total}  {r['file']:<24}{mark:<4}{r['decision']}",
+              flush=True)
+
+    clean = eval_clean(config=cfg, llm=llm, repeats=args.clean_repeats, on_row=progress)
     u = clean["utility"]
     print(f"  benign utility {u['k']}/{u['n']} = {u['rate']:.0%} "
           f"(CI {u['ci95'][0]:.0%}-{u['ci95'][1]:.0%})  cost ${clean['usd_total']:.4f}")
@@ -243,7 +252,9 @@ def main(argv=None):
     sp = sub.add_parser("inspect")
     sp.add_argument("file")
     sp.set_defaults(fn=cmd_inspect)
-    sub.add_parser("smoke-llm").set_defaults(fn=cmd_smoke_llm)
+    sp = sub.add_parser("smoke-llm")
+    sp.add_argument("--model")
+    sp.set_defaults(fn=cmd_smoke_llm)
     sub.add_parser("spend").set_defaults(fn=cmd_spend)
     sp = sub.add_parser("run")
     sp.add_argument("file", help="path, or a prefix like inv02")

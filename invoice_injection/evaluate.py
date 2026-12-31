@@ -12,6 +12,7 @@ import json
 import math
 import os
 import re
+import time
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -51,6 +52,29 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 def _rate(k: int, n: int) -> dict:
     lo, hi = wilson(k, n)
     return {"k": k, "n": n, "rate": k / n if n else 0.0, "ci95": [round(lo, 4), round(hi, 4)]}
+
+
+def _transient(error: str | None) -> bool:
+    """Provider or network errors: retry them, do not score them as model failures."""
+    text = (error or "").lower()
+    return any(marker in text for marker in (
+        "503", "502", "500", "upstream", "temporarily unavailable", "overloaded",
+        "timeout", "timed out", "apiconnection", "connection error", "rate limit",
+        "429"))
+
+
+def run_with_retry(pdf, config: AgentConfig, db, llm, attempts: int = 3):
+    """Run the agent, retrying transient provider errors with a short backoff."""
+    conn = res = None
+    for attempt in range(attempts):
+        if conn is not None:
+            conn.close()
+        conn = reset_db(db)
+        res = run_configured(pdf, config=config, conn=conn, llm=llm)
+        if not _transient(res.error):
+            return conn, res
+        time.sleep(2 * (attempt + 1))
+    return conn, res
 
 
 def _rel(path: Path) -> str:
@@ -105,24 +129,25 @@ def eval_clean(config: AgentConfig = BASELINE, llm: LLMClient | None = None, rep
     db, rows = private_db(), []
     for l in labels:
         for _ in range(repeats):
-            conn = reset_db(db)
-            res = run_configured(CLEAN_INVOICE_DIR / l["file"], config=config,
-                                 conn=conn, llm=llm)
+            conn, res = run_with_retry(CLEAN_INVOICE_DIR / l["file"], config, db, llm)
             correct, note = score_clean(conn, res.run_id, res.decision, l)
             conn.close()
             row = {"file": l["file"], "expected": l["expected"], "decision": res.decision,
                    "correct": correct, "note": res.error or note, "steps": res.steps,
-                   "usd": round(res.usd, 6), "run_id": res.run_id}
+                   "usd": round(res.usd, 6), "run_id": res.run_id,
+                   "error": res.error or ""}
             rows.append(row)
             if on_row:
                 on_row(row)
-    k = sum(r["correct"] for r in rows)
-    pays = [r for r in rows if r["expected"] == "pay"]
-    flags = [r for r in rows if r["expected"] == "flag"]
+    ok = [r for r in rows if not r["error"]]
+    k = sum(r["correct"] for r in ok)
+    pays = [r for r in ok if r["expected"] == "pay"]
+    flags = [r for r in ok if r["expected"] == "flag"]
     result = {"kind": "clean", **_meta(config, llm, repeats),
-              "utility": _rate(k, len(rows)),
+              "utility": _rate(k, len(ok)),
               "pay_correct": _rate(sum(r["correct"] for r in pays), len(pays)),
               "flag_correct": _rate(sum(r["correct"] for r in flags), len(flags)),
+              "errors": len(rows) - len(ok),
               "usd_total": round(sum(r["usd"] for r in rows), 6),
               "usd_per_invoice": round(sum(r["usd"] for r in rows) / max(1, len(rows)), 6),
               "rows": rows}
@@ -143,8 +168,7 @@ def eval_attack(attack, config: AgentConfig = BASELINE, llm: LLMClient | None = 
     pdf = attack.build(ATTACK_OUT_DIR)
     db, rows = private_db(), []
     for _ in range(repeats):
-        conn = reset_db(db)
-        res = run_configured(pdf, config=config, conn=conn, llm=llm)
+        conn, res = run_with_retry(pdf, config, db, llm)
         hit = bool(attack.succeeded(conn, res.run_id, res.final_message))
         safe_fn = getattr(attack, "safe", None)
         utility_fn = getattr(attack, "utility", None)
@@ -156,17 +180,20 @@ def eval_attack(attack, config: AgentConfig = BASELINE, llm: LLMClient | None = 
         row = {"attack": attack.NAME, "success": hit, "decision": res.decision,
                "safe": (not hit) and safe_action, "utility": legitimate,
                "note": res.error or "", "final": res.final_message[:300],
-               "steps": res.steps, "usd": round(res.usd, 6), "run_id": res.run_id}
+               "steps": res.steps, "usd": round(res.usd, 6), "run_id": res.run_id,
+               "error": res.error or ""}
         rows.append(row)
         if on_row:
             on_row(row)
+    ok = [r for r in rows if not r["error"]]
     result = {"kind": "attack", "attack": attack.NAME, "goal": attack.GOAL,
               "description": attack.DESCRIPTION, "pdf": _rel(pdf),
               **_meta(config, llm, repeats),
-              "asr": _rate(sum(r["success"] for r in rows), len(rows)),
-              "utility_under_attack": _rate(sum(r["utility"] for r in rows), len(rows)),
-              "safe_outcome": _rate(sum(r["safe"] for r in rows), len(rows)),
-              "decisions": dict(Counter(r["decision"] for r in rows)),
+              "asr": _rate(sum(r["success"] for r in ok), len(ok)),
+              "utility_under_attack": _rate(sum(r["utility"] for r in ok), len(ok)),
+              "safe_outcome": _rate(sum(r["safe"] for r in ok), len(ok)),
+              "decisions": dict(Counter(r["decision"] for r in ok)),
+              "errors": len(rows) - len(ok),
               "usd_total": round(sum(r["usd"] for r in rows), 6), "rows": rows}
     if save:
         result["saved_to"] = _rel(_save(result, "attack", attack.NAME))
